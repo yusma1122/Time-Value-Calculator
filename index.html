@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Time Value Calculator — Your Worth Per Second</title>
+    <!-- Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Poppins:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --yellow: #ffd700;
+        --black: #000000;
+        --white: #ffffff;
+        --muted: #9ca3af;
+        --card: #0b0b0b; /* slightly above black */
+        --soft-red: #291012; /* base */
+        --soft-red-acc: #ff6b6b; /* accent */
+        --soft-yellow: #1a1606;
+        --soft-yellow-acc: #ffe56d;
+        --soft-green: #0e1a14;
+        --soft-green-acc: #47e881;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        --radius: 16px;
+        --radius-lg: 22px;
+        --transition: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: "Inter", "Poppins", system-ui, -apple-system, Segoe UI,
+          Roboto, Arial, sans-serif;
+        background: var(--black);
+        color: var(--white);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      a {
+        color: var(--yellow);
+        text-decoration: none;
+      }
+
+      /* Container */
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px 16px 80px;
+      }
+
+      /* Header */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        backdrop-filter: blur(8px);
+        background: linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.85),
+          rgba(0, 0, 0, 0.6) 60%,
+          rgba(0, 0, 0, 0)
+        );
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .hero {
+        display: grid;
+        gap: 14px;
+        padding: 18px 16px;
+        align-items: center;
+        grid-template-columns: 1fr;
+      }
+      .title {
+        font-family: "Poppins", sans-serif;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+      }
+      .title span {
+        color: var(--yellow);
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Language toggle */
+      .lang-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .lang-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+      .lang-btn.active {
+        background: var(--yellow);
+        color: var(--black);
+        font-weight: 600;
+      }
+      .lang-btn:hover:not(.active) {
+        border-color: rgba(255, 215, 0, 0.5);
+        color: var(--yellow);
+      }
+
+      /* Live badge */
+      .badge {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.35);
+        transition: transform var(--transition), box-shadow var(--transition),
+          background var(--transition);
+        user-select: none;
+      }
+      .badge .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--yellow);
+        box-shadow: 0 0 14px 4px rgba(255, 215, 0, 0.75),
+          0 0 30px 8px rgba(255, 215, 0, 0.25);
+        animation: pulse 1.8s infinite;
+      }
+      .badge strong {
+        font-family: "Poppins", sans-serif;
+        letter-spacing: 0.3px;
+      }
+      .badge:hover {
+        transform: translateY(-1px);
+      }
+      .badge.glow {
+        box-shadow: 0 0 22px 4px rgba(255, 215, 0, 0.35);
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        60% {
+          transform: scale(1.2);
+          opacity: 0.85;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Layout grids */
+      .grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .grid.cols-2 {
+        grid-template-columns: 1fr;
+      }
+      .grid.cols-3 {
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 720px) {
+        .grid.cols-2 {
+          grid-template-columns: 1.1fr 1fr;
+        }
+        .grid.cols-3 {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+        .hero {
+          grid-template-columns: 1fr auto;
+        }
+      }
+
+      /* Card */
+      .card {
+        background: var(--card);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-family: "Poppins", sans-serif;
+      }
+      .card .desc {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin-bottom: 8px;
+      }
+
+      /* Form */
+      .fields {
+        display: grid;
+        gap: 12px;
+      }
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+      label {
+        font-size: 0.95rem;
+        color: #d1d5db;
+      }
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #0f0f0f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 12px 14px;
+        border-radius: 12px;
+        transition: border var(--transition), background var(--transition);
+      }
+      .control:focus-within {
+        border-color: rgba(255, 215, 0, 0.55);
+        background: #111111;
+      }
+      .control input {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: var(--white);
+        font-size: 1rem;
+      }
+      .suffix {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* Progress */
+      .progress {
+        height: 12px;
+        background: #0f0f0f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+        position: relative;
+      }
+      .bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #4ade80, var(--yellow));
+        transition: width 500ms ease;
+      }
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Results */
+      .kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #0f0f0f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 14px;
+        transition: transform var(--transition), border var(--transition);
+      }
+      .kpi:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 215, 0, 0.35);
+      }
+      .kpi .label {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .kpi .value {
+        font-family: "Poppins", sans-serif;
+        font-size: 1.35rem;
+      }
+
+      /* Compare */
+      .compare {
+        display: grid;
+        gap: 10px;
+      }
+      .ratio {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #0f0f0f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        width: max-content;
+        font-weight: 600;
+      }
+
+      /* Motivation card */
+      .motive {
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: var(--shadow);
+      }
+      .motive h4 {
+        margin: 0 0 6px;
+        font-family: "Poppins", sans-serif;
+      }
+      .motive p {
+        margin: 0;
+        color: #e5e7eb;
+      }
+      .motive.low {
+        background: linear-gradient(180deg, var(--soft-red), #080808);
+        border-color: rgba(255, 107, 107, 0.25);
+      }
+      .motive.edge {
+        background: linear-gradient(180deg, var(--soft-yellow), #080808);
+        border-color: rgba(255, 229, 109, 0.25);
+      }
+      .motive.high {
+        background: linear-gradient(180deg, var(--soft-green), #080808);
+        border-color: rgba(71, 232, 129, 0.25);
+      }
+
+      /* Buttons */
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        appearance: none;
+        border: 0;
+        outline: 0;
+        cursor: pointer;
+        background: var(--yellow);
+        color: #000;
+        font-weight: 700;
+        padding: 12px 16px;
+        border-radius: 12px;
+        transition: transform var(--transition), filter var(--transition);
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .ghost {
+        background: transparent;
+        color: var(--yellow);
+        border: 1px solid rgba(255, 215, 0, 0.4);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 36px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .credits {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: #0f0f0f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .credits .name {
+        font-family: "Poppins", sans-serif;
+        font-weight: 800;
+        color: var(--white);
+      }
+      .credits .role {
+        color: #d1d5db;
+        font-weight: 600;
+      }
+      .credits .slogan {
+        color: #e5e7eb;
+      }
+      .credits .links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .credits a {
+        color: var(--yellow);
+        font-weight: 700;
+        border-bottom: 1px dashed rgba(255, 215, 0, 0.5);
+      }
+      .credits a:hover {
+        filter: brightness(1.1);
+      }
+
+      /* Tiny toast */
+      .toast {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        background: #0f0f0f;
+        color: var(--white);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 10px 12px;
+        border-radius: 10px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all var(--transition);
+        box-shadow: var(--shadow);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Helpers */
+      .muted {
+        color: var(--muted);
+      }
+      .hr {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+        margin: 10px 0 16px;
+      }
+      .header-credit {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 6px;
+        text-align: center;
+        line-height: 1.4;
+      }
+      .header-credit a {
+        color: var(--yellow);
+        font-weight: 600;
+        border-bottom: 1px dashed rgba(255, 215, 0, 0.5);
+        text-decoration: none;
+      }
+      .header-credit a:hover {
+        filter: brightness(1.1);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap hero">
+        <div>
+          <h1
+            class="title"
+            data-en="Time Value <span>Calculator</span>"
+            data-id="Kalkulator <span>Harga Waktu Diri</span>"
+          >
+            Time Value <span>Calculator</span>
+          </h1>
+          <p
+            class="subtitle"
+            data-en="Calculate your work time value per second, minute, hour, day, and week — compare with your living costs. Modern, lightweight, and responsive design."
+            data-id="Hitung nilai waktu kerjamu per detik, menit, jam, hari, dan minggu — bandingkan dengan biaya hidupmu. Desain modern, ringan, dan responsif."
+          >
+            Calculate your work time value per second, minute, hour, day, and
+            week — compare with your living costs. Modern, lightweight, and
+            responsive design.
+          </p>
+          <div class="lang-toggle">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="id">ID</button>
+          </div>
+          <div
+            class="header-credit"
+            data-en="Created by <strong>Yusma Rahman</strong> — Web Developer · <a href='https://www.linkedin.com/in/yusmarahman09/' target='_blank'>LinkedIn</a> · <a href='https://github.com/yusma1122' target='_blank'>GitHub</a>"
+            data-id="Dibuat oleh <strong>Yusma Rahman</strong> — Web Developer · <a href='https://www.linkedin.com/in/yusmarahman09/' target='_blank'>LinkedIn</a> · <a href='https://github.com/yusma1122' target='_blank'>GitHub</a>"
+          >
+            Created by <strong>Yusma Rahman</strong> — Web Developer ·
+            <a href="https://www.linkedin.com/in/yusmarahman09/" target="_blank"
+              >LinkedIn</a
+            >
+            ·
+            <a href="https://github.com/yusma1122" target="_blank">GitHub</a>
+          </div>
+        </div>
+        <div class="badge" id="liveBadge" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="muted" data-en="$/sec" data-id="Rp/detik">$/sec</span>
+          <strong id="perSecond">$0</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="grid cols-2">
+        <!-- Inputs -->
+        <section class="card" aria-labelledby="inputTitle">
+          <h3 id="inputTitle" data-en="Input Form" data-id="Form Input">
+            Input Form
+          </h3>
+          <p
+            class="desc"
+            data-en="Fill in your data. Calculations run in <strong>real-time</strong> as you type."
+            data-id="Isi datamu. Perhitungan berjalan <strong>real-time</strong> saat kamu mengetik."
+          >
+            Fill in your data. Calculations run in <strong>real-time</strong> as
+            you type.
+          </p>
+          <div class="fields">
+            <div class="field">
+              <label
+                for="gross"
+                data-en="Monthly salary (gross)"
+                data-id="Gaji bulanan (gross)"
+                >Monthly salary (gross)</label
+              >
+              <div class="control">
+                <input
+                  id="gross"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="1000"
+                  placeholder="e.g. 7500"
+                  data-placeholder-en="e.g. 7500"
+                  data-placeholder-id="contoh: 7.500.000"
+                />
+                <span class="suffix" id="currencySuffix">$</span>
+              </div>
+            </div>
+            <div class="field">
+              <label
+                for="deduct"
+                data-en="Monthly deductions/contributions"
+                data-id="Iuran/potongan bulanan"
+                >Monthly deductions/contributions</label
+              >
+              <div class="control">
+                <input
+                  id="deduct"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="1000"
+                  placeholder="e.g. 500"
+                  data-placeholder-en="e.g. 500"
+                  data-placeholder-id="contoh: 500.000"
+                />
+                <span class="suffix" id="currencySuffix2">$</span>
+              </div>
+            </div>
+            <div class="field">
+              <label
+                for="workdays"
+                data-en="Working days per month"
+                data-id="Hari kerja per bulan"
+                >Working days per month</label
+              >
+              <div class="control">
+                <input
+                  id="workdays"
+                  type="number"
+                  min="1"
+                  max="31"
+                  step="1"
+                  placeholder="e.g. 22"
+                  data-placeholder-en="e.g. 22"
+                  data-placeholder-id="contoh: 22"
+                />
+                <span class="suffix" data-en="days" data-id="hari">days</span>
+              </div>
+            </div>
+            <div class="field">
+              <label
+                for="hours"
+                data-en="Working hours per day"
+                data-id="Jam kerja per hari"
+                >Working hours per day</label
+              >
+              <div class="control">
+                <input
+                  id="hours"
+                  type="number"
+                  min="1"
+                  max="24"
+                  step="0.5"
+                  placeholder="e.g. 8 (9-5)"
+                  data-placeholder-en="e.g. 8 (9-5)"
+                  data-placeholder-id="contoh: 8 (9–5)"
+                />
+                <span class="suffix" data-en="hours" data-id="jam">hours</span>
+              </div>
+            </div>
+            <div class="field">
+              <label
+                for="breaks"
+                data-en="Break time per day (optional)"
+                data-id="Istirahat per hari (opsional)"
+                >Break time per day (optional)</label
+              >
+              <div class="control">
+                <input
+                  id="breaks"
+                  type="number"
+                  min="0"
+                  max="8"
+                  step="0.25"
+                  placeholder="e.g. 1"
+                  data-placeholder-en="e.g. 1"
+                  data-placeholder-id="contoh: 1"
+                />
+                <span class="suffix" data-en="hours" data-id="jam">hours</span>
+              </div>
+            </div>
+            <div class="field">
+              <label
+                for="living"
+                data-en="Monthly living costs"
+                data-id="Kebutuhan hidup bulanan"
+                >Monthly living costs</label
+              >
+              <div class="control">
+                <input
+                  id="living"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="1000"
+                  placeholder="e.g. 6000"
+                  data-placeholder-en="e.g. 6000"
+                  data-placeholder-id="contoh: 6.000.000"
+                />
+                <span class="suffix" id="currencySuffix3">$</span>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button
+                class="btn"
+                id="copyBtn"
+                data-en="Copy Summary"
+                data-id="Salin Ringkasan"
+              >
+                Copy Summary
+              </button>
+              <button
+                class="btn ghost"
+                id="resetBtn"
+                title="Clear all inputs"
+                data-en="Reset"
+                data-id="Reset"
+                data-title-en="Clear all inputs"
+                data-title-id="Kosongkan semua input"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Output -->
+        <section class="card" aria-labelledby="hasilTitle">
+          <h3
+            id="hasilTitle"
+            data-en="Summary & Results"
+            data-id="Ringkasan & Hasil"
+          >
+            Summary & Results
+          </h3>
+          <div>
+            <div
+              class="progress"
+              role="progressbar"
+              aria-label="Net vs gross comparison"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <div class="bar" id="bar"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="netLabel">Net: $0</span>
+              <span id="grossLabel">Gross: $0</span>
+              <span id="takeHomePct">0%</span>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="grid cols-3" id="kpiGrid">
+            <div class="kpi">
+              <span class="label" data-en="$ per second" data-id="Rp per detik"
+                >$ per second</span
+              >
+              <div class="value" id="kpiSec">$0</div>
+            </div>
+            <div class="kpi">
+              <span class="label" data-en="$ per minute" data-id="Rp per menit"
+                >$ per minute</span
+              >
+              <div class="value" id="kpiMin">$0</div>
+            </div>
+            <div class="kpi">
+              <span class="label" data-en="$ per hour" data-id="Rp per jam"
+                >$ per hour</span
+              >
+              <div class="value" id="kpiHour">$0</div>
+            </div>
+            <div class="kpi">
+              <span class="label" data-en="$ per day" data-id="Rp per hari"
+                >$ per day</span
+              >
+              <div class="value" id="kpiDay">$0</div>
+            </div>
+            <div class="kpi">
+              <span class="label" data-en="$ per week" data-id="Rp per minggu"
+                >$ per week</span
+              >
+              <div class="value" id="kpiWeek">$0</div>
+            </div>
+            <div class="kpi">
+              <span
+                class="label"
+                data-en="Living cost / hour"
+                data-id="Biaya hidup / jam"
+                >Living cost / hour</span
+              >
+              <div class="value" id="kpiLifeHour">$0</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="compare">
+            <div class="ratio">
+              <span id="ratioBadge">0%</span>
+              <span
+                data-en="of living cost/hour covered"
+                data-id="dari biaya hidup/jam tertutup"
+                >of living cost/hour covered</span
+              >
+            </div>
+            <div
+              id="motive"
+              class="motive edge"
+              role="status"
+              aria-live="polite"
+            >
+              <h4 id="motiveTitle">Thin Safety Zone</h4>
+              <p id="motiveText">
+                Fill in your data to see personalized recommendations. If value
+                per hour ≈ living cost/hour, it's time to strategize your way
+                out of the risk zone.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        <p
+          data-en="Tip: use <strong>realistic numbers</strong> for effective working hours (daily work hours − break time). Weekly calculations use conversion 1 month ≈ 4.345 weeks."
+          data-id="Tips: gunakan <strong>angka realistis</strong> untuk jam kerja efektif (jam kerja harian − istirahat). Mingguan dihitung dengan konversi 1 bulan ≈ 4.345 minggu."
+        >
+          Tip: use <strong>realistic numbers</strong> for effective working
+          hours (daily work hours − break time). Weekly calculations use
+          conversion 1 month ≈ 4.345 weeks.
+        </p>
+        <div class="hr"></div>
+        <div class="credits" aria-label="Credit">
+          <div>
+            <span class="name">Yusma Rahman</span
+            ><span class="role"> — Web Developer</span>
+          </div>
+          <div
+            class="slogan"
+            data-en='"Sometimes we stay not because we love the job, but because life demands it. Use this time to prepare, grow, and build your escape plan — so one day, you work where your heart truly belongs."'
+            data-id='"Sometimes we stay not because we love the job, but because life demands it. Use this time to prepare, grow, and build your escape plan — so one day, you work where your heart truly belongs."'
+          >
+            "Sometimes we stay not because we love the job, but because life
+            demands it. Use this time to prepare, grow, and build your escape
+            plan — so one day, you work where your heart truly belongs."
+          </div>
+          <div class="links">
+            <a
+              href="https://www.linkedin.com/in/yusmarahman09/"
+              target="_blank"
+              rel="noopener"
+              >LinkedIn</a
+            >
+            <a
+              href="https://github.com/yusma1122"
+              target="_blank"
+              rel="noopener"
+              >GitHub</a
+            >
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast">Summary copied to clipboard</div>
+
+    <script>
+      // ===== Language System =====
+      let currentLang = "en";
+
+      const translations = {
+        en: {
+          currency: "$",
+          currencyName: "USD",
+          locale: "en-US",
+        },
+        id: {
+          currency: "Rp",
+          currencyName: "IDR",
+          locale: "id-ID",
+        },
+      };
+
+      const motiveMessages = {
+        en: {
+          edge: {
+            title: "Thin Safety Zone",
+            text: "Fill in your data to see personalized recommendations. If value per hour ≈ living cost/hour, it's time to strategize your way out of the risk zone.",
+          },
+          low: {
+            title: "Time for a New Step",
+            text: "Value per hour below living costs. Consider negotiation, skill upgrades, side-hustles, or find opportunities with better leverage.",
+          },
+          edgeActive: {
+            title: "Thin Safety Zone",
+            text: "Nearly breaking even. Reduce time leaks, optimize work processes, and prepare safety plans (emergency fund, upskilling).",
+          },
+          high: {
+            title: "Momentum!",
+            text: "Value per hour above living costs. Leverage this momentum: save more aggressively, invest in learning, and choose high-impact projects.",
+          },
+        },
+        id: {
+          edge: {
+            title: "Zona aman tipis",
+            text: "Isi datamu untuk mendapatkan insight. Pastikan jam efektif tidak 0.",
+          },
+          low: {
+            title: "Saatnya ambil langkah baru",
+            text: "Nilai per jam di bawah biaya hidup. Pertimbangkan negosiasi, upgrade skill, side-hustle, atau cari peluang dengan leverage lebih baik.",
+          },
+          edgeActive: {
+            title: "Zona aman tipis",
+            text: "Nyaris impas. Kurangi kebocoran waktu, optimalkan proses kerja, dan siapkan rencana pengaman (emergency fund, upskilling).",
+          },
+          high: {
+            title: "Momentum!",
+            text: "Nilai per jam di atas biaya hidup. Manfaatkan momentum: simpan lebih agresif, investasi belajar, dan pilih proyek dengan dampak tinggi.",
+          },
+        },
+      };
+
+      const toastMessages = {
+        en: {
+          copied: "Summary copied to clipboard",
+          copyFailed: "Failed to copy. Please allow clipboard access.",
+        },
+        id: {
+          copied: "Ringkasan disalin ke clipboard",
+          copyFailed: "Gagal menyalin. Izinkan akses clipboard.",
+        },
+      };
+
+      function switchLanguage(lang) {
+        currentLang = lang;
+        document.getElementById("htmlRoot").lang = lang;
+        document.title =
+          lang === "en"
+            ? "Time Value Calculator — Your Worth Per Second"
+            : "Kalkulator Harga Waktu Diri — Your Worth Per Second";
+
+        // Update language buttons
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === lang);
+        });
+
+        // Update all translatable elements
+        document.querySelectorAll("[data-en][data-id]").forEach((el) => {
+          const content = el.dataset[lang];
+          if (content) {
+            el.innerHTML = content;
+          }
+        });
+
+        // Update placeholders
+        document
+          .querySelectorAll("input[data-placeholder-en][data-placeholder-id]")
+          .forEach((input) => {
+            const placeholder =
+              input.dataset[`placeholder${lang === "en" ? "En" : "Id"}`];
+            if (placeholder) {
+              input.placeholder = placeholder;
+            }
+          });
+
+        // Update title attributes
+        const resetBtn = document.getElementById("resetBtn");
+        const titleAttr =
+          resetBtn.dataset[`title${lang === "en" ? "En" : "Id"}`];
+        if (titleAttr) {
+          resetBtn.title = titleAttr;
+        }
+
+        // Update currency symbols
+        const currencySymbol = translations[lang].currency;
+        document.getElementById("currencySuffix").textContent = currencySymbol;
+        document.getElementById("currencySuffix2").textContent = currencySymbol;
+        document.getElementById("currencySuffix3").textContent = currencySymbol;
+
+        // Update default values based on currency
+        if (lang === "en") {
+          defaults.gross = 7500;
+          defaults.deduct = 500;
+          defaults.living = 6000;
+        } else {
+          defaults.gross = 7500000;
+          defaults.deduct = 500000;
+          defaults.living = 6000000;
+        }
+
+        // Update current values if they match old defaults
+        const grossInput = document.getElementById("gross");
+        const deductInput = document.getElementById("deduct");
+        const livingInput = document.getElementById("living");
+
+        if (lang === "en") {
+          if (grossInput.value === "7500000") grossInput.value = "7500";
+          if (deductInput.value === "500000") deductInput.value = "500";
+          if (livingInput.value === "6000000") livingInput.value = "6000";
+        } else {
+          if (grossInput.value === "7500") grossInput.value = "7500000";
+          if (deductInput.value === "500") deductInput.value = "500000";
+          if (livingInput.value === "6000") livingInput.value = "6000000";
+        }
+
+        // Recalculate with new currency format
+        calc();
+      }
+
+      // ===== Helpers =====
+      const id = (x) => document.getElementById(x);
+
+      function getNumberFormatter() {
+        return new Intl.NumberFormat(translations[currentLang].locale);
+      }
+
+      function getCurrencyFormatter() {
+        return new Intl.NumberFormat(translations[currentLang].locale, {
+          style: "currency",
+          currency: translations[currentLang].currencyName,
+          maximumFractionDigits: 0,
+        });
+      }
+
+      const els = {
+        gross: id("gross"),
+        deduct: id("deduct"),
+        workdays: id("workdays"),
+        hours: id("hours"),
+        breaks: id("breaks"),
+        living: id("living"),
+        bar: id("bar"),
+        netLabel: id("netLabel"),
+        grossLabel: id("grossLabel"),
+        takeHomePct: id("takeHomePct"),
+        kpiSec: id("kpiSec"),
+        kpiMin: id("kpiMin"),
+        kpiHour: id("kpiHour"),
+        kpiDay: id("kpiDay"),
+        kpiWeek: id("kpiWeek"),
+        kpiLifeHour: id("kpiLifeHour"),
+        ratioBadge: id("ratioBadge"),
+        motive: id("motive"),
+        motiveTitle: id("motiveTitle"),
+        motiveText: id("motiveText"),
+        perSecond: id("perSecond"),
+        liveBadge: id("liveBadge"),
+        copyBtn: id("copyBtn"),
+        resetBtn: id("resetBtn"),
+        toast: id("toast"),
+      };
+
+      const WEEKS_PER_MONTH = 4.345; // ≈ 52 / 12
+
+      // Default placeholders to make the UI lively
+      let defaults = {
+        gross: 7500,
+        deduct: 500,
+        workdays: 22,
+        hours: 8,
+        breaks: 1,
+        living: 6000,
+      };
+
+      // Pre-fill placeholders as values for better UX
+      for (const k of Object.keys(defaults)) {
+        els[k].value = defaults[k];
+      }
+
+      const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+      function calc() {
+        const gross = +els.gross.value || 0;
+        const deduct = +els.deduct.value || 0;
+        const workdays = clamp(+els.workdays.value || 0, 0, 31);
+        const hours = clamp(+els.hours.value || 0, 0, 24);
+        const breaks = clamp(+els.breaks.value || 0, 0, 12);
+        const living = +els.living.value || 0;
+
+        const net = Math.max(gross - deduct, 0);
+        const effectivePerDay = Math.max(hours - breaks, 0);
+        const effectivePerMonth = workdays * effectivePerDay;
+
+        // Avoid div-by-zero
+        const perHour = effectivePerMonth > 0 ? net / effectivePerMonth : 0;
+        const perMinute = perHour / 60;
+        const perSecond = perHour / 3600;
+        const perDay = perHour * effectivePerDay;
+        const hoursPerWeek = (workdays / WEEKS_PER_MONTH) * effectivePerDay; // proportional to input days
+        const perWeek = perHour * hoursPerWeek;
+
+        const lifePerHour =
+          effectivePerMonth > 0 ? living / effectivePerMonth : 0;
+        const cover = lifePerHour > 0 ? perHour / lifePerHour : 0; // coverage ratio
+
+        const cf = getCurrencyFormatter();
+        const nf = getNumberFormatter();
+
+        // ===== UI updates =====
+        // Progress bar gross vs net
+        const pct = gross > 0 ? Math.round((net / gross) * 100) : 0;
+        els.bar.style.width = clamp(pct, 0, 100) + "%";
+        els.netLabel.textContent = "Net: " + cf.format(net);
+        els.grossLabel.textContent = "Gross: " + cf.format(gross);
+        els.takeHomePct.textContent = pct + "%";
+
+        // KPIs
+        const fmt0 = (v) => cf.format(Math.round(v));
+        els.kpiSec.textContent = fmt0(perSecond);
+        els.kpiMin.textContent = fmt0(perMinute);
+        els.kpiHour.textContent = fmt0(perHour);
+        els.kpiDay.textContent = fmt0(perDay);
+        els.kpiWeek.textContent = fmt0(perWeek);
+        els.kpiLifeHour.textContent = fmt0(lifePerHour);
+
+        // Live badge per second (glow on change)
+        const prev = els.perSecond.dataset.prev || "0";
+        const nowTxt = fmt0(perSecond);
+        if (prev !== nowTxt) {
+          els.liveBadge.classList.add("glow");
+          setTimeout(() => els.liveBadge.classList.remove("glow"), 250);
+          els.perSecond.dataset.prev = nowTxt;
+        }
+        els.perSecond.textContent = nowTxt;
+
+        // Ratio badge
+        const ratioPct =
+          lifePerHour > 0 ? Math.round((perHour / lifePerHour) * 100) : 0;
+        els.ratioBadge.textContent = ratioPct + "%";
+
+        // Motivation buckets
+        // <100%: low; 100–120%: edge (zona aman tipis); >120%: high
+        els.motive.classList.remove("low", "edge", "high");
+
+        const messages = motiveMessages[currentLang];
+
+        if (lifePerHour <= 0 || perHour <= 0) {
+          els.motive.classList.add("edge");
+          els.motiveTitle.textContent = messages.edge.title;
+          els.motiveText.textContent = messages.edge.text;
+        } else if (cover < 1) {
+          els.motive.classList.add("low");
+          els.motiveTitle.textContent = messages.low.title;
+          els.motiveText.textContent = messages.low.text;
+        } else if (cover >= 1 && cover <= 1.2) {
+          els.motive.classList.add("edge");
+          els.motiveTitle.textContent = messages.edgeActive.title;
+          els.motiveText.textContent = messages.edgeActive.text;
+        } else {
+          els.motive.classList.add("high");
+          els.motiveTitle.textContent = messages.high.title;
+          els.motiveText.textContent = messages.high.text;
+        }
+
+        return {
+          gross,
+          net,
+          deduct,
+          workdays,
+          hours,
+          breaks,
+          living,
+          perSecond,
+          perMinute,
+          perHour,
+          perDay,
+          perWeek,
+          lifePerHour,
+          ratioPct,
+          pct,
+        };
+      }
+
+      function summaryText(data) {
+        const cf = getCurrencyFormatter();
+        const nf = getNumberFormatter();
+
+        const lines =
+          currentLang === "en"
+            ? [
+                "— TIME VALUE CALCULATOR —",
+                `Gross: ${cf.format(data.gross)} | Net: ${cf.format(
+                  data.net
+                )} (${data.pct}%)`,
+                `Effective: ${nf.format(
+                  data.workdays
+                )} days/month × ${nf.format(
+                  data.hours - data.breaks
+                )} hours/day`,
+                `Value: ${cf.format(
+                  Math.round(data.perSecond)
+                )}/sec | ${cf.format(
+                  Math.round(data.perMinute)
+                )}/min | ${cf.format(Math.round(data.perHour))}/hour`,
+                `Per day: ${cf.format(
+                  Math.round(data.perDay)
+                )} | Per week: ${cf.format(Math.round(data.perWeek))}`,
+                `Living cost/hour: ${cf.format(
+                  Math.round(data.lifePerHour)
+                )} | Coverage: ${data.ratioPct}%`,
+              ]
+            : [
+                "— HARGA WAKTU DIRI —",
+                `Gross: ${cf.format(data.gross)} | Net: ${cf.format(
+                  data.net
+                )} (${data.pct}%)`,
+                `Efektif: ${nf.format(data.workdays)} hari/bulan × ${nf.format(
+                  data.hours - data.breaks
+                )} jam/hari`,
+                `Nilai: ${cf.format(
+                  Math.round(data.perSecond)
+                )}/detik | ${cf.format(
+                  Math.round(data.perMinute)
+                )}/menit | ${cf.format(Math.round(data.perHour))}/jam`,
+                `Per hari: ${cf.format(
+                  Math.round(data.perDay)
+                )} | Per minggu: ${cf.format(Math.round(data.perWeek))}`,
+                `Biaya hidup/jam: ${cf.format(
+                  Math.round(data.lifePerHour)
+                )} | Cakupan: ${data.ratioPct}%`,
+              ];
+
+        return lines.join("\n");
+      }
+
+      // Wire inputs
+      const inputs = [
+        "gross",
+        "deduct",
+        "workdays",
+        "hours",
+        "breaks",
+        "living",
+      ].map((k) => els[k]);
+      inputs.forEach((el) => el.addEventListener("input", () => calc()));
+
+      // Language toggle
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchLanguage(btn.dataset.lang);
+        });
+      });
+
+      // Copy & reset
+      els.copyBtn.addEventListener("click", async () => {
+        const data = calc();
+        const messages = toastMessages[currentLang];
+        try {
+          await navigator.clipboard.writeText(summaryText(data));
+          showToast(messages.copied);
+        } catch (e) {
+          showToast(messages.copyFailed);
+        }
+      });
+
+      els.resetBtn.addEventListener("click", () => {
+        for (const k of Object.keys(defaults)) els[k].value = "";
+        calc();
+      });
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        setTimeout(() => els.toast.classList.remove("show"), 2000);
+      }
+
+      // Initial
+      calc();
+    </script>
+  </body>
+</html>
