@@ -1014,10 +1014,10 @@
         living: 6000,
       };
 
-      // Pre-fill placeholders as values for better UX
-      for (const k of Object.keys(defaults)) {
-        els[k].value = defaults[k];
-      }
+      // Leave all inputs empty by default
+      // for (const k of Object.keys(defaults)) {
+      //   els[k].value = defaults[k];
+      // }
 
       const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 
